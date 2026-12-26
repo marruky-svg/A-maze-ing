@@ -1,5 +1,4 @@
-"""Shortest-path search (breadth-first search) on a wall-mask maze grid.
-"""
+"""Shortest-path search (breadth-first search) on a wall-mask maze grid."""
 import mazegen.walls as walls
 from collections.abc import Sequence
 from collections import deque
@@ -20,7 +19,7 @@ def _find_neighbours(grid: Sequence[Sequence[walls.Wall]],
     A neighbour is reachable when it is inside the grid and
     the wall between the two cells is open. Neighbours come in
     the order of DIRECTIONS (N, E, S, W).
-"""
+    """
     neighbours: list[tuple[int, int]] = []
     width = len(grid[0])
     height = len(grid)
@@ -56,7 +55,7 @@ def shortest_path(grid: Sequence[Sequence[walls.Wall]],
 
     Raises:
         ValueError: If end cannot be reached from start.
-"""
+    """
     came_from: dict[tuple[int, int],
                     tuple[int, int] | None] = {start: None}
     queue: deque[tuple[int, int]] = deque()
@@ -74,9 +73,9 @@ def shortest_path(grid: Sequence[Sequence[walls.Wall]],
     if end not in came_from:
         msg = f"no path from {start} to {end}: the exit cannot be reached"
         raise ValueError(msg)
-    path: list[tuple[int, int]] = [end,]
+    path: list[tuple[int, int]] = [end]
     path_walker: tuple[int, int] | None = end
-    while path_walker is not None:
+    while path_walker:
         key = came_from[path_walker]
         if key is not None:
             path.append(key)
@@ -98,7 +97,7 @@ def path_to_letters(cells: Sequence[tuple[int, int]]) -> str:
 
     Raises:
         ValueError: If two consecutive cells are not neighbours.
-"""
+    """
     letters: list[str] = []
     for i, (a, b) in enumerate(zip(cells, cells[1:])):
         (ax, ay), (bx, by) = a, b
