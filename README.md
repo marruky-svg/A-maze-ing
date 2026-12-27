@@ -79,8 +79,9 @@ names the line and the problem if a line is not `KEY=VALUE`, a value is
 empty, a key is unknown or repeated, a required key is missing, a value
 has the wrong type, or the coordinates are outside the grid.
 
-`PERFECT` is optional because the subject does not list it as
-mandatory; we chose `False` as the default.
+The subject lists `PERFECT` among the mandatory keys, but also calls the
+non-perfect mode "the default". We chose to make the key optional, with
+`False` when it is missing; a file that includes it works as expected.
 
 Example:
 
