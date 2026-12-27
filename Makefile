@@ -6,9 +6,6 @@ CONFIG = config.txt
 MYPY-FLAGS = --warn-return-any --warn-unused-ignores --ignore-missing-imports \
 	--disallow-untyped-defs check-untyped-defs
 
-[flake8]
-exclude = .venv,build,dist
-
 install:
 	python3 -m venv $(VENV)
 	$(PIP) istall --upgrade pip
@@ -36,6 +33,8 @@ clean:
 fclean: clean
 	rm -rf $(VENV)
 
+build:
+	$(PYTHON) -m build
+	cp dist/mazegen-*.whl .
 
-
-.PHONY: install run debug clean fclean lint lint-strict
+.PHONY: install run debug clean fclean lint lint-strict build
