@@ -10,10 +10,18 @@ readme = "mazegen/README.md"
 license = "MIT"
 license-files = ["LICENSE.md"]
 requires-python = ">=3.10"
-authors = [{ name = "elsouza"}, {name = "gbaccell"}]
+authors = [{ name = "login1" }, { name = "login2" }]
 
 [tool.setuptools]
 packages = ["mazegen"]
 
 [tool.setuptools.package-data]
 mazegen = ["py.typed", "README.md"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[[tool.mypy.overrides]]
+module = ["mlx", "mlx.*"]
+ignore_missing_imports = true

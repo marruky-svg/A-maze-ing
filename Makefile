@@ -4,11 +4,11 @@ PIP = $(VENV)/bin/pip
 MLX_WHEEL = libs/mlx-2.2-py3-none-any.whl
 CONFIG = config.txt
 MYPY-FLAGS = --warn-return-any --warn-unused-ignores --ignore-missing-imports \
-	--disallow-untyped-defs check-untyped-defs
+	--disallow-untyped-defs --check-untyped-defs
 
 install:
 	python3 -m venv $(VENV)
-	$(PIP) istall --upgrade pip
+	$(PIP) install --upgrade pip
 	$(PIP) install flake8 mypy build pytest
 	$(PIP) install $(MLX_WHEEL)
 
