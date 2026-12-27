@@ -1,4 +1,5 @@
-from .model import Config, ConfigError
+"""Read and convert the KEY=VALUE configuration file into a Config."""
+from .model import Config, ConfigError, DEFAULT_PERFECT
 
 
 REQUIRED_KEYS = (frozenset)(["HEIGHT",
@@ -6,27 +7,25 @@ REQUIRED_KEYS = (frozenset)(["HEIGHT",
                              "ENTRY",
                              "EXIT",
                              "OUTPUT_FILE",
-                             "PERFECT",
                              ])
 
 
-ALLOWED_KEYS = REQUIRED_KEYS | {"SEED"}
+ALLOWED_KEYS = REQUIRED_KEYS | {"PERFECT", "SEED"}
 
 
 def parse_bool(key: str, val: str) -> bool:
     """Parse a string into a boolean value.
 
-
     Args:
         key: Config key name, used in error messages.
-        val: Raw valie from the config file.
+        val: Raw value from the config file.
 
     Returns:
-        The True or False value.
+        True for "true" and False for "false", in any letter case.
 
     Raises:
-        ConfigError: If the string is differs of True or False values.
-"""
+        ConfigError: If the string is neither "true" nor "false".
+    """
     if val.lower() == "true":
         return True
     if val.lower() == "false":
@@ -35,8 +34,18 @@ def parse_bool(key: str, val: str) -> bool:
 
 
 def parse_int(key: str, val: str) -> int:
-    """Return the integer value of val if it's not a integer valid value, it
-    will raise a ConfigError"""
+    """Parse a string into an integer.
+
+    Args:
+        key: Config key name, used in error messages.
+        val: Raw value from the config file.
+
+    Returns:
+        The integer value.
+
+    Raises:
+        ConfigError: If the string is not a valid integer.
+    """
     try:
         return int(val)
     except ValueError as e:
@@ -45,7 +54,6 @@ def parse_int(key: str, val: str) -> int:
 
 def parse_coord(key: str, coord: str) -> tuple[int, int]:
     """Parse an 'x,y' string into a tuple of two integers.
-
 
     Args:
         key: Config key name, used in error messages.
@@ -56,7 +64,7 @@ def parse_coord(key: str, coord: str) -> tuple[int, int]:
 
     Raises:
         ConfigError: If the format is not 'x,y' or a part is not an integer.
-"""
+    """
     coord_list = coord.split(",")
     if len(coord_list) != 2:
         raise ConfigError(f"{key}: must be in format: x,y")
@@ -67,25 +75,26 @@ def parse_coord(key: str, coord: str) -> tuple[int, int]:
 
 
 def read_raw_config(file_name: str) -> dict[str, str]:
-    """Read from a configuration file the required keys:
-    HEIGHT, WIDTH, ENTRY, EXIT, OUTPUT_FILE, PERFECT
-    and the optional key: SEED. If The line starts with a '#'
-    it will be considered a commentary.
+    """Read the KEY=VALUE pairs of a configuration file, as text.
 
+    The required keys are HEIGHT, WIDTH, ENTRY, EXIT, OUTPUT_FILE and
+    PERFECT, and SEED is optional. Empty lines and lines starting with
+    '#' are ignored. Values are not converted here.
 
     Args:
-        file_name: Configuration file's name
+        file_name: Path of the configuration file.
 
     Returns:
-        A dictionary with each value for the respective key
+        A dictionary from each key to its raw value.
 
     Raises:
-        ConfigError: If the file can't be found, opened or it not in UTF-8,
-        if the format of pair value isn't be "KEY=VALUE",
-        miss the value of any required pair, a key that is not known,
-        or miss any of the required key.
-"""
+        ConfigError: If the file cannot be opened or is not UTF-8 text,
+            if a line is not in KEY=VALUE format or has an empty value,
+            if a key is unknown or repeated, or if a required key is
+            missing.
+    """
     def config_error(line_num: int, msg: str) -> ConfigError:
+        """Build a ConfigError that names the line of the problem."""
         return ConfigError(f"Line {line_num}: {msg}")
     try:
         configs: dict[str, str] = {}
@@ -122,19 +131,18 @@ def read_raw_config(file_name: str) -> dict[str, str]:
 
 
 def parse_config(file_name: str) -> Config:
-    """Uses the read_raw_config, that returns a raw config dictionary,
-    and based on the parse the key value based on its type.
-
+    """Read, convert and validate a configuration file.
 
     Args:
-        file_name: Name of the configuration file.
+        file_name: Path of the configuration file.
 
     Returns:
-        A config object.
+        A valid Config.
 
     Raises:
-        ConfigError: If the read_raw_config raises a error(read its describe),
-        or if any of the values aren't of the respective accepted type.
+        ConfigError: If the file cannot be read (see read_raw_config), if
+            a value has the wrong type, or if the values are inconsistent
+            (see Config).
     """
     raw = read_raw_config(file_name)
     return Config(
@@ -143,6 +151,7 @@ def parse_config(file_name: str) -> Config:
         entry_coord=parse_coord("ENTRY", raw["ENTRY"]),
         exit_coord=parse_coord("EXIT", raw["EXIT"]),
         output_file=raw["OUTPUT_FILE"],
-        perfect=parse_bool("PERFECT", raw["PERFECT"]),
+        perfect=(parse_bool("PERFECT", raw["PERFECT"])
+                 if "PERFECT" in raw else DEFAULT_PERFECT),
         seed=parse_int("SEED", raw["SEED"]) if "SEED" in raw else None
     )
